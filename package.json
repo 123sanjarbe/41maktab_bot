@@ -1,0 +1,17 @@
+{
+  "name": "41",
+  "version": "1.0.0",
+  "description": "41-maktab uchun Telegram murojaat boti",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "telegraf": "^4.16.3"
+  }
+}

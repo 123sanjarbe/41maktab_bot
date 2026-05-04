@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: maktab-41-murojaat-bot
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_USERNAMES
+        value: Sanjarbe01,liderlar41
+      - key: ADMIN_ID
+        value: ""
+      - key: ADMIN_IDS
+        value: ""
+      - key: SCHOOL_NAME
+        value: 41-maktab
+      - key: WEBHOOK_URL
+        sync: false
