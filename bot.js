@@ -154,11 +154,19 @@ bot.on("text", async (ctx) => {
     s.mode = "idle";
     s.replyTarget = null;
 
-    await bot.telegram.sendMessage(
-      targetUserId,
-      `Sizning murojaatingiz bo'yicha ${SCHOOL_NAME} mas'ullaridan javob:\n\n${text}`
-    );
-    await ctx.reply("Javob foydalanuvchiga yuborildi.");
+    try {
+      await bot.telegram.sendMessage(
+        targetUserId,
+        `Sizning murojaatingiz bo'yicha ${SCHOOL_NAME} mas'ullaridan javob:\n\n${text}`
+      );
+      await ctx.reply("Javob foydalanuvchiga yuborildi.");
+    } catch (err) {
+      console.error("Admin javobini yuborishda xato:", err);
+      await ctx.reply(
+        `Javob yuborilmadi. Sabab: foydalanuvchi botni bloklagan yoki chat topilmadi.\n` +
+          `Iltimos, foydalanuvchi bilan to'g'ridan-to'g'ri bog'laning.`
+      );
+    }
     return;
   }
 
@@ -199,26 +207,37 @@ bot.on("text", async (ctx) => {
     ? `@${ctx.from.username}`
     : `${ctx.from.first_name || "Foydalanuvchi"} (ID: ${ctx.from.id})`;
 
+  let delivered = 0;
   for (const adminId of adminTargetIds) {
-    await bot.telegram.sendMessage(
-      adminId,
-      `Yangi murojaat kelib tushdi!\n\n` +
-        `Bo'lim: ${selectedSection}\n` +
-        `Foydalanuvchi: ${userLink}\n` +
-        `User ID: ${ctx.from.id}\n\n` +
-        `Murojaat matni:\n${text}`,
-      Markup.inlineKeyboard([
-        Markup.button.callback("Javob berish", `reply:${ctx.from.id}`),
-      ])
+    try {
+      await bot.telegram.sendMessage(
+        adminId,
+        `Yangi murojaat kelib tushdi!\n\n` +
+          `Bo'lim: ${selectedSection}\n` +
+          `Foydalanuvchi: ${userLink}\n` +
+          `User ID: ${ctx.from.id}\n\n` +
+          `Murojaat matni:\n${text}`,
+        Markup.inlineKeyboard([
+          Markup.button.callback("Javob berish", `reply:${ctx.from.id}`),
+        ])
+      );
+      delivered += 1;
+    } catch (err) {
+      console.error(`Admin ${adminId} ga xabar yuborishda xato:`, err);
+    }
+  }
+
+  if (!delivered) {
+    await ctx.reply(
+      `Murojaat qabul qilindi, lekin adminlarga Telegram orqali yuborilmadi.\n` +
+        `Sabab odatda: noto'g'ri ADMIN_ID/ADMIN_IDS, admin botni bloklagan yoki admin bilan hali /start qilinmagan.\n\n` +
+        `Iltimos, adminlar botga /start yuborib qayta urinib ko'ring yoki Render env ichida ADMIN_IDS ni to'g'rilang.`
     );
   }
 });
 
 bot.catch((err, ctx) => {
   console.error("Bot error:", err);
-  if (ctx?.reply) {
-    ctx.reply("Kutilmagan xatolik yuz berdi. Iltimos, keyinroq urinib ko'ring.");
-  }
 });
 
 async function startBot() {
